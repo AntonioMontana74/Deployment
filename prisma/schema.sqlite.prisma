@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  OWNER
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         Role      @default(OWNER)
+  createdAt    DateTime  @default(now())
+  profiles     Profile[]
+}
+
+model Profile {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  firstName String
+  lastName  String
+  position  String
+  company   String
+  bioRu     String   @default("")
+  bioKg     String   @default("")
+  bioEn     String   @default("")
+
+  photoUrl  String   @default("/avatar-default.svg")
+  phone     String   @default("")
+  email     String   @default("")
+  website   String   @default("")
+  instagram String   @default("")
+  whatsapp  String   @default("")
+  telegram  String   @default("")
+
+  theme     String   @default("dark")
+  locale    String   @default("ru")
+  enabled   String   @default("{}") // JSON: Record<LinkKey, boolean>
+
+  published Boolean  @default(true)
+  views     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  visits    Visit[]
+
+  @@index([ownerId])
+  @@index([published])
+}
+
+model Visit {
+  id        String   @id @default(cuid())
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  referer   String?
+  country   String?
+
+  @@index([profileId, createdAt])
+}
